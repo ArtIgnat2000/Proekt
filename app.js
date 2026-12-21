@@ -168,6 +168,21 @@ const state = {
   sort: "updated",
 };
 
+const previewObserver = "IntersectionObserver" in window
+  ? new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const frame = entry.target;
+        if (frame.dataset.src && !frame.dataset.loaded) {
+          frame.src = frame.dataset.src;
+          frame.dataset.loaded = "true";
+          delete frame.dataset.src;
+        }
+        observer.unobserve(frame);
+      });
+    }, { rootMargin: "260px 0px" })
+  : null;
+
 const grid = document.querySelector("#projects-grid");
 const searchInput = document.querySelector("#project-search");
 const clearSearchButton = document.querySelector("#clear-search");
@@ -260,6 +275,41 @@ function shortMark(name) {
   return (cleaned.slice(0, 2) || "AG").toLocaleUpperCase("ru-RU");
 }
 
+function makePreviewPlaceholder(project, category, isCodeOnly = false) {
+  const placeholder = document.createElement("div");
+  placeholder.className = `preview-placeholder${isCodeOnly ? " preview-placeholder-code" : ""}`;
+  placeholder.setAttribute("aria-hidden", "true");
+
+  const emblem = document.createElement("span");
+  emblem.className = "preview-mock-icon";
+  emblem.innerHTML = ICONS[category];
+
+  const copy = document.createElement("span");
+  copy.className = "preview-mock-copy";
+
+  const kicker = document.createElement("span");
+  kicker.className = "preview-mock-kicker";
+  kicker.textContent = isCodeOnly ? "ИСХОДНЫЙ КОД" : "МИНИ-ПРЕВЬЮ САЙТА";
+
+  const title = document.createElement("strong");
+  title.className = "preview-mock-title";
+  title.textContent = titleFor(project);
+
+  const detail = document.createElement("span");
+  detail.className = "preview-mock-detail";
+  detail.textContent = project.language || "Веб-проект";
+
+  copy.append(kicker, title, detail);
+
+  const bars = document.createElement("span");
+  bars.className = "preview-mock-bars";
+  bars.setAttribute("aria-hidden", "true");
+  bars.innerHTML = "<i></i><i></i><i></i>";
+
+  placeholder.append(emblem, copy, bars);
+  return placeholder;
+}
+
 function makeProjectCard(project, position) {
   const category = categoryFor(project);
   const categoryInfo = CATEGORY_INFO[category];
@@ -272,23 +322,42 @@ function makeProjectCard(project, position) {
   art.className = `project-art art-${categoryInfo.art}`;
   art.setAttribute("aria-hidden", "true");
 
-  const emblem = document.createElement("span");
-  emblem.className = "art-emblem";
-  emblem.innerHTML = ICONS[category];
+  const previewChrome = document.createElement("div");
+  previewChrome.className = "preview-chrome";
+  const previewDots = document.createElement("span");
+  previewDots.className = "preview-dots";
+  previewDots.innerHTML = "<i></i><i></i><i></i>";
+  const previewAddress = document.createElement("span");
+  previewAddress.className = "preview-address";
+  previewAddress.textContent = siteUrl
+    ? new URL(siteUrl).hostname + new URL(siteUrl).pathname
+    : `github.com/${PROFILE}/${project.name}`;
+  const previewState = document.createElement("span");
+  previewState.className = `preview-state${siteUrl ? "" : " preview-state-code"}`;
+  previewState.textContent = siteUrl ? "LIVE" : "CODE";
+  previewChrome.append(previewDots, previewAddress, previewState);
 
-  const mark = document.createElement("span");
-  mark.className = "art-monogram";
-  mark.textContent = shortMark(project.name);
+  const previewViewport = document.createElement("div");
+  previewViewport.className = "preview-viewport";
+  previewViewport.append(makePreviewPlaceholder(project, category, !siteUrl));
+
+  if (siteUrl) {
+    const frame = document.createElement("iframe");
+    frame.className = "site-preview-frame";
+    frame.title = `Предпросмотр сайта «${titleFor(project)}»`;
+    frame.loading = "lazy";
+    frame.referrerPolicy = "no-referrer";
+    frame.setAttribute("sandbox", "allow-scripts");
+    frame.setAttribute("scrolling", "no");
+    frame.setAttribute("tabindex", "-1");
+    frame.dataset.src = siteUrl;
+    previewViewport.append(frame);
+  }
 
   const index = document.createElement("span");
   index.className = "art-index";
-  index.textContent = `ПРОЕКТ ${String(position + 1).padStart(2, "0")}`;
-
-  const artLabel = document.createElement("span");
-  artLabel.className = "art-label";
-  artLabel.textContent = categoryInfo.label.toLocaleUpperCase("ru-RU");
-
-  art.append(index, emblem, mark, artLabel);
+  index.textContent = String(position + 1).padStart(2, "0");
+  art.append(previewChrome, previewViewport, index);
 
   const body = document.createElement("div");
   body.className = "project-body";
@@ -421,7 +490,18 @@ function render() {
   sortProjects(visible);
   const fragment = document.createDocumentFragment();
   visible.forEach((project, index) => fragment.append(makeProjectCard(project, index)));
+  if (previewObserver) previewObserver.disconnect();
   grid.replaceChildren(fragment);
+  const unloadedFrames = grid.querySelectorAll(".site-preview-frame[data-src]");
+  if (previewObserver) {
+    unloadedFrames.forEach((frame) => previewObserver.observe(frame));
+  } else {
+    unloadedFrames.forEach((frame) => {
+      frame.src = frame.dataset.src;
+      frame.dataset.loaded = "true";
+      delete frame.dataset.src;
+    });
+  }
   grid.setAttribute("aria-busy", "false");
 
   const noun = state.type === "sites"
