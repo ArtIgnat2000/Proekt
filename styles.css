@@ -943,33 +943,36 @@ select:focus-visible {
 
 .project-art {
   position: relative;
-  height: 143px;
+  display: flex;
+  flex-direction: column;
+  height: 158px;
   overflow: hidden;
   isolation: isolate;
+  background: #eef2e9;
+}
+
+.project-art::before,
+.project-art::after {
+  position: absolute;
+  z-index: -1;
+  border: 1px solid rgba(31, 53, 41, 0.08);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
 }
 
 .project-art::before {
-  position: absolute;
-  z-index: -1;
   top: -63px;
   right: -34px;
   width: 200px;
   height: 200px;
-  border: 1px solid rgba(31, 53, 41, 0.08);
-  border-radius: 50%;
-  content: "";
 }
 
 .project-art::after {
-  position: absolute;
-  z-index: -1;
   right: 33px;
   bottom: -88px;
   width: 148px;
   height: 148px;
-  border: 1px solid rgba(31, 53, 41, 0.09);
-  border-radius: 50%;
-  content: "";
 }
 
 .art-study {
@@ -988,89 +991,228 @@ select:focus-visible {
   background: linear-gradient(135deg, #ebe5fa, #dbd1ef);
 }
 
-.art-emblem {
-  position: absolute;
-  top: 50%;
-  left: 28px;
-  width: 60px;
-  height: 60px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  border-radius: 19px;
-  background: rgba(255, 255, 255, 0.62);
-  color: #354d39;
-  box-shadow: 0 9px 18px rgba(46, 64, 44, 0.08);
-  transform: translateY(-50%) rotate(-7deg);
+.preview-chrome {
+  position: relative;
+  z-index: 3;
+  height: 26px;
+  display: flex;
+  flex: 0 0 26px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px;
+  border-bottom: 1px solid rgba(35, 53, 40, 0.08);
+  background: rgba(255, 255, 255, 0.94);
+  color: #879288;
 }
 
-.art-schedule .art-emblem {
-  color: #43618e;
+.preview-dots {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 3px;
 }
 
-.art-games .art-emblem {
-  color: #995d40;
+.preview-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d0d8ce;
 }
 
-.art-other .art-emblem {
-  color: #63537d;
+.preview-dots i:first-child {
+  background: #efb9a8;
 }
 
-.art-emblem svg {
-  width: 28px;
-  height: 28px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.preview-dots i:nth-child(2) {
+  background: #e8d18a;
 }
 
-.art-monogram {
-  position: absolute;
-  right: 18px;
-  bottom: 7px;
-  max-width: 68%;
+.preview-dots i:nth-child(3) {
+  background: #b7cf9a;
+}
+
+.preview-address {
+  min-width: 0;
   overflow: hidden;
-  color: rgba(33, 58, 43, 0.27);
-  font-size: 56px;
-  font-weight: 780;
-  letter-spacing: -0.11em;
-  line-height: 1;
+  color: #8b968b;
+  font-size: 8px;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.art-schedule .art-monogram {
-  color: rgba(45, 74, 116, 0.23);
+.preview-state {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: #6c8d55;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
 }
 
-.art-games .art-monogram {
-  color: rgba(125, 72, 43, 0.24);
+.preview-state::before {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #8db762;
+  content: "";
 }
 
-.art-other .art-monogram {
-  color: rgba(85, 65, 114, 0.23);
+.preview-state-code {
+  color: #8b819a;
+}
+
+.preview-state-code::before {
+  background: #a594bd;
+}
+
+.preview-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.preview-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  background: linear-gradient(115deg, rgba(249, 252, 244, 0.97), rgba(230, 239, 215, 0.94));
+  color: #344b37;
+}
+
+.art-schedule .preview-placeholder {
+  background: linear-gradient(115deg, rgba(247, 250, 255, 0.97), rgba(216, 230, 251, 0.94));
+}
+
+.art-games .preview-placeholder {
+  background: linear-gradient(115deg, rgba(255, 249, 244, 0.97), rgba(250, 225, 210, 0.94));
+}
+
+.art-other .preview-placeholder {
+  background: linear-gradient(115deg, rgba(252, 249, 255, 0.97), rgba(231, 223, 246, 0.94));
+}
+
+.preview-mock-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.7);
+  color: #486542;
+  box-shadow: 0 6px 14px rgba(44, 67, 42, 0.08);
+}
+
+.art-schedule .preview-mock-icon {
+  color: #496998;
+}
+
+.art-games .preview-mock-icon {
+  color: #a56a48;
+}
+
+.art-other .preview-mock-icon {
+  color: #75608f;
+}
+
+.preview-mock-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.preview-mock-copy {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.preview-mock-kicker {
+  color: #839181;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.preview-mock-title {
+  max-width: 205px;
+  overflow: hidden;
+  color: #25372c;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-mock-detail {
+  color: #89968a;
+  font-size: 8px;
+}
+
+.preview-mock-bars {
+  position: absolute;
+  right: 15px;
+  bottom: 12px;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  opacity: 0.45;
+}
+
+.preview-mock-bars i {
+  width: 5px;
+  height: 15px;
+  border-radius: 3px;
+  background: #88a76e;
+}
+
+.preview-mock-bars i:nth-child(2) {
+  height: 24px;
+  background: #b0c88b;
+}
+
+.preview-mock-bars i:nth-child(3) {
+  height: 19px;
+  background: #6f9362;
+}
+
+.site-preview-frame {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+  pointer-events: none;
 }
 
 .art-index {
   position: absolute;
-  top: 14px;
-  right: 16px;
+  z-index: 4;
+  right: 8px;
+  bottom: 8px;
+  padding: 3px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.78);
   color: rgba(40, 58, 44, 0.6);
-  font-size: 8px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-}
-
-.art-label {
-  position: absolute;
-  bottom: 14px;
-  left: 18px;
-  color: rgba(40, 58, 44, 0.7);
   font-size: 7px;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.06em;
 }
 
 .project-body {
